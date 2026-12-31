@@ -1,0 +1,48 @@
+# Python virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+
+# SQLite database files & journals
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Backups, temporary files, and logs
+backups/
+*.bak
+*.tmp
+*.temp
+*.log
+logs/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# VS Code (keep shared Live Server ignore rules only)
+.vscode/*
+!.vscode/settings.json
