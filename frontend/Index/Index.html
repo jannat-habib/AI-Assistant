@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:5000 http://localhost:5000 ws://127.0.0.1:5500 ws://localhost:5500; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:5000 http://localhost:5000 ws://127.0.0.1:5500 ws://localhost:5500 https://*.onrender.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+<!-- When deploying the frontend, set content to your Render backend URL, e.g. https://your-service.onrender.com -->
+<meta name="api-base-url" content="">
 <title>AI Assistant | Smart Voice &amp; Chat</title>
 <style>
 :root{

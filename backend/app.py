@@ -18,6 +18,7 @@ from google import genai
 from google.genai import types
 from google.oauth2 import id_token as google_id_token
 from google.auth.transport import requests as google_auth_requests
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
@@ -37,27 +38,40 @@ MODEL_NAME = os.getenv(
     "gemini-3.5-flash-lite"
 )
 
-DB_PATH = BASE_DIR / "voicemate.db"
+IS_RENDER = os.getenv("RENDER", "").strip().lower() in ("1", "true", "yes")
+IS_PRODUCTION = IS_RENDER or os.getenv("FLASK_ENV", "").strip().lower() == "production"
 
-FLASK_DEBUG = os.getenv("FLASK_DEBUG", "false").strip().lower() in ("1", "true", "yes")
+DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "voicemate.db")))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-_raw_origins = os.getenv(
-    "ALLOWED_ORIGINS",
-    "http://127.0.0.1:5500,http://localhost:5500"
+FLASK_DEBUG = (
+    False
+    if IS_PRODUCTION
+    else os.getenv("FLASK_DEBUG", "false").strip().lower() in ("1", "true", "yes")
 )
+
+_default_origins = "" if IS_PRODUCTION else "http://127.0.0.1:5500,http://localhost:5500"
+_raw_origins = os.getenv("ALLOWED_ORIGINS", _default_origins)
 ALLOWED_ORIGINS = [
     origin.strip().rstrip("/")
     for origin in _raw_origins.split(",")
     if origin.strip() and origin.strip() != "*"
 ]
-if not ALLOWED_ORIGINS:
+if not ALLOWED_ORIGINS and not IS_PRODUCTION:
     ALLOWED_ORIGINS = ["http://127.0.0.1:5500", "http://localhost:5500"]
+if IS_PRODUCTION and not ALLOWED_ORIGINS:
+    print("WARNING: ALLOWED_ORIGINS is not set for production; cross-origin API requests will be blocked.")
 
 SESSION_COOKIE_NAME = "voicemate_sid"
 SESSION_TTL_SECONDS = 7 * 24 * 60 * 60
-SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "false").strip().lower() in ("1", "true", "yes")
+SESSION_COOKIE_SECURE = os.getenv(
+    "SESSION_COOKIE_SECURE",
+    "true" if IS_PRODUCTION else "false"
+).strip().lower() in ("1", "true", "yes")
 _samesite = os.getenv("SESSION_COOKIE_SAMESITE", "Lax").strip().capitalize()
 SESSION_COOKIE_SAMESITE = _samesite if _samesite in ("Lax", "Strict", "None") else "Lax"
+
+TRUST_PROXY = os.getenv("TRUST_PROXY", "true" if IS_RENDER else "false").strip().lower() in ("1", "true", "yes")
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 
@@ -86,6 +100,9 @@ RATE_LIMIT_WINDOW = 60
 # ==================================================
 
 app = Flask(__name__)
+
+if TRUST_PROXY:
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 _secret_key = os.getenv("FLASK_SECRET_KEY", "").strip()
 if not _secret_key:
@@ -1330,10 +1347,12 @@ def handle_payload_too_large(_err):
 if __name__ == "__main__":
 
     is_debugger = "debugpy" in sys.modules or sys.gettrace() is not None
+    port = int(os.getenv("PORT", "5000"))
+    host = os.getenv("HOST", "0.0.0.0" if os.getenv("PORT") else "127.0.0.1")
 
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host=host,
+        port=port,
         debug=FLASK_DEBUG,
         use_reloader=(FLASK_DEBUG and not is_debugger)
     )
