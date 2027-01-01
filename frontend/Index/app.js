@@ -66,10 +66,10 @@ function createSvgIcon(shapes){
   });
   return svg;
 }
-
-async function apiFetch(path, options = {}, timeoutMs = 30000){
+async function apiFetch(path, options = {}, timeoutMs = 60000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     return await fetch(API_BASE + path, {
       ...options,
@@ -78,9 +78,12 @@ async function apiFetch(path, options = {}, timeoutMs = 30000){
     });
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      throw new Error('Backend server timed out. Please make sure Flask is running on port 5000.');
+      throw new Error('Backend server timed out. Please try again.');
     }
-    throw err;
+
+    throw new Error(
+      'Unable to connect to backend: ' + (err.message || 'Network error')
+    );
   } finally {
     clearTimeout(timer);
   }
