@@ -1,11 +1,10 @@
 const _metaApiBase = document.querySelector('meta[name="api-base-url"]');
-const _configuredApiBase = _metaApiBase ? (_metaApiBase.getAttribute('content') || '').trim().replace(/\/+$/, '') : '';
-const API_BASE = _configuredApiBase || (
-  (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
-    ? ('http://' + window.location.hostname + ':5000')
-    : ''
-);
 
+const _configuredApiBase = _metaApiBase
+  ? (_metaApiBase.getAttribute('content') || '').trim().replace(/\/+$/, '')
+  : '';
+
+const API_BASE = _configuredApiBase || 'https://ai-assistant-jh5c.onrender.com';
 const ACTIVE_CHAT_STORAGE_PREFIX = 'voicemate_active_chat_id_';
 const WELCOME_MESSAGE = "Hello! I'm AI Assistant. How can I help you?";
 
